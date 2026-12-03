@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Appointment Booking System — Doctor Search</title>
+  <style>
+    :root {
+      --primary: #0f62fe;
+      --primary-dark: #0043ce;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #161616;
+      --muted: #525252;
+      --border: #dde3ea;
+      --success-bg: #defbe6;
+      --success-text: #0e6027;
+      --danger-bg: #fff1f1;
+      --danger-text: #a2191f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0043ce, #0f62fe);
+      color: #ffffff;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .filters-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 2fr 1.2fr auto auto;
+      gap: 1rem;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .filters-panel input[type="search"],
+    .filters-panel select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #fff;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-reset {
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1.25rem 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .confirmation-banner {
+      display: none;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f0ba;
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.25rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .confirmation-banner.visible {
+      display: flex;
+    }
+
+    .confirmation-banner button {
+      background: transparent;
+      border: none;
+      color: var(--success-text);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .doctor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .doctor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .doctor-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .doctor-qualification {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-available {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-unavailable {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .doctor-details {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .doctor-details strong {
+      color: var(--text);
+    }
+
+    .btn-book {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-book:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-book:disabled {
+      background-color: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 3rem 1.5rem;
+      color: var(--muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    @media (max-width: 820px) {
+      .filters-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hospital Appointment Booking System — Doctor Search</h1>
+    <p>Find specialists by name, medical department, or consultation availability.</p>
+  </header>
+
+  <main class="container">
+    <section class="filters-panel" aria-label="Doctor search filters">
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search by doctor name, specialty, or keyword..."
+        aria-label="Search doctors"
+      />
+      <select id="specialtyFilter" aria-label="Filter by specialty">
+        <option value="All">All Specialties</option>
+        <option value="Cardiology">Cardiology</option>
+        <option value="Dermatology">Dermatology</option>
+        <option value="Orthopedics">Orthopedics</option>
+        <option value="Pediatrics">Pediatrics</option>
+        <option value="General Medicine">General Medicine</option>
+      </select>
+      <label class="checkbox-label">
+        <input type="checkbox" id="availableOnly" />
+        Available Today Only
+      </label>
+      <button type="button" id="resetFilters" class="btn-reset">Reset</button>
+    </section>
+
+    <div class="toolbar">
+      <span id="resultCount">Showing 0 doctors</span>
+    </div>
+
+    <div id="confirmationBanner" class="confirmation-banner" role="status" aria-live="polite">
+      <span id="confirmationText"></span>
+      <button type="button" id="dismissBanner" aria-label="Dismiss message">✕</button>
+    </div>
+
+    <section id="doctorGrid" class="doctor-grid" aria-label="Doctor search results"></section>
+
+    <div id="emptyState" class="empty-state">
+      <h2>No doctors found</h2>
+      <p>No doctors match your current search or filter criteria. Try adjusting or resetting your filters.</p>
+    </div>
+  </main>
+
+  <script>
+    const doctors = [
+      {
+        id: 1,
+        name: "Dr. Ananya Sharma",
+        qualification: "MD, DM (Cardiology)",
+        specialty: "Cardiology",
+        experience: "12 years",
+        hours: "09:00 AM - 01:00 PM",
+        availableToday: true,
+        keywords: "heart cardiac ecg hypertension"
+      },
+      {
+        id: 2,
+        name: "Dr. Rohan Mehta",
+        qualification: "MD (Dermatology)",
+        specialty: "Dermatology",
+        experience: "8 years",
+        hours: "10:30 AM - 03:30 PM",
+        availableToday: true,
+        keywords: "skin allergy acne eczema"
+      },
+      {
+        id: 3,
+        name: "Dr. Vikram Nair",
+        qualification: "MS (Orthopedics)",
+        specialty: "Orthopedics",
+        experience: "15 years",
+        hours: "02:00 PM - 06:00 PM",
+        availableToday: false,
+        keywords: "bone joint fracture spine knee"
+      },
+      {
+        id: 4,
+        name: "Dr. Priya Iyer",
+        qualification: "MD (Pediatrics)",
+        specialty: "Pediatrics",
+        experience: "10 years",
+        hours: "09:30 AM - 02:00 PM",
+        availableToday: true,
+        keywords: "child infant vaccination fever"
+      },
+      {
+        id: 5,
+        name: "Dr. Arjun Kulkarni",
+        qualification: "MBBS, MD (General Medicine)",
+        specialty: "General Medicine",
+        experience: "14 years",
+        hours: "08:30 AM - 04:00 PM",
+        availableToday: true,
+        keywords: "fever diabetes primary care checkup"
+      },
+      {
+        id: 6,
+        name: "Dr. Sneha Reddy",
+        qualification: "MD, DM (Cardiology)",
+        specialty: "Cardiology",
+        experience: "9 years",
+        hours: "04:00 PM - 07:30 PM",
+        availableToday: false,
+        keywords: "heart arrhythmia cholesterol"
+      },
+      {
+        id: 7,
+        name: "Dr. Karthik Verma",
+        qualification: "MS (Orthopedics)",
+        specialty: "Orthopedics",
+        experience: "11 years",
+        hours: "11:00 AM - 05:00 PM",
+        availableToday: true,
+        keywords: "sports injury joint physiotherapy"
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const specialtyFilter = document.getElementById("specialtyFilter");
+    const availableOnly = document.getElementById("availableOnly");
+    const resetFilters = document.getElementById("resetFilters");
+    const resultCount = document.getElementById("resultCount");
+    const doctorGrid = document.getElementById("doctorGrid");
+    const emptyState = document.getElementById("emptyState");
+    const confirmationBanner = document.getElementById("confirmationBanner");
+    const confirmationText = document.getElementById("confirmationText");
+    const dismissBanner = document.getElementById("dismissBanner");
+
+    function renderDoctors() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedSpecialty = specialtyFilter.value;
+      const onlyAvailable = availableOnly.checked;
+
+      const filtered = doctors.filter((doc) => {
+        const matchesQuery =
+          !query ||
+          doc.name.toLowerCase().includes(query) ||
+          doc.specialty.toLowerCase().includes(query) ||
+          doc.qualification.toLowerCase().includes(query) ||
+          doc.keywords.toLowerCase().includes(query);
+
+        const matchesSpecialty =
+          selectedSpecialty === "All" || doc.specialty === selectedSpecialty;
+
+        const matchesAvailability = !onlyAvailable || doc.availableToday;
+
+        return matchesQuery && matchesSpecialty && matchesAvailability;
+      });
+
+      resultCount.textContent =
+        "Showing " + filtered.length + (filtered.length === 1 ? " doctor" : " doctors");
+
+      doctorGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.add("visible");
+        return;
+      }
+
+      emptyState.classList.remove("visible");
+
+      filtered.forEach((doc) => {
+        const card = document.createElement("article");
+        card.className = "doctor-card";
+
+        card.innerHTML = `
+          <div>
+            <div class="card-header">
+              <div>
+                <h2 class="doctor-name">${doc.name}</h2>
+                <p class="doctor-qualification">${doc.qualification}</p>
+              </div>
+              <span class="badge ${doc.availableToday ? "badge-available" : "badge-unavailable"}">
+                ${doc.availableToday ? "Available Today" : "Unavailable Today"}
+              </span>
+            </div>
+            <div class="doctor-details" style="margin-top: 0.85rem;">
+              <div><strong>Specialty:</strong> ${doc.specialty}</div>
+              <div><strong>Experience:</strong> ${doc.experience}</div>
+              <div><strong>Consultation Hours:</strong> ${doc.hours}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-book"
+            ${doc.availableToday ? "" : "disabled"}
+            data-doctor-id="${doc.id}"
+          >
+            ${doc.availableToday ? "Book Slot" : "No Slots Today"}
+          </button>
+        `;
+
+        const bookBtn = card.querySelector(".btn-book");
+        if (doc.availableToday) {
+          bookBtn.addEventListener("click", () => {
+            confirmationText.textContent =
+              "Slot reservation initiated for " +
+              doc.name +
+              " (" +
+              doc.specialty +
+              ") during " +
+              doc.hours +
+              ".";
+            confirmationBanner.classList.add("visible");
+          });
+        }
+
+        doctorGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderDoctors);
+    specialtyFilter.addEventListener("change", renderDoctors);
+    availableOnly.addEventListener("change", renderDoctors);
+
+    resetFilters.addEventListener("click", () => {
+      searchInput.value = "";
+      specialtyFilter.value = "All";
+      availableOnly.checked = false;
+      confirmationBanner.classList.remove("visible");
+      renderDoctors();
+    });
+
+    dismissBanner.addEventListener("click", () => {
+      confirmationBanner.classList.remove("visible");
+    });
+
+    renderDoctors();
+  </script>
+</body>
+</html>
